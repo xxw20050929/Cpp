@@ -7,7 +7,7 @@ namespace xxw {
 		{
 			std::cout << a << " ";
 		}
-		std::cout << std::endl << x[1] << std::endl;
+		std::cout << std::endl;
 	}
 	void text1()
 	{
@@ -27,9 +27,31 @@ namespace xxw {
 		x.erase(i, i);
 		print(x);
 	}
+	void text2()
+	{
+		vector<int> x;
+		x.push_back(1);
+		x.push_back(2);
+		x.push_back(3);
+		x.push_back(4);
+		x.push_back(5);
+		print(x);
+		x.resize(6,5);
+		print(x);
+	}
+	void text3()
+	{
+		vector<int> x = { 1,2,3,4,5 };
+		print(x);
+	}
+	void text4()
+	{
+		vector<int> x(10,1);
+		print(x);
+	}
 }
 int main()
 {
-	xxw::text1();
+	xxw::text4();
 	return 0;
 }

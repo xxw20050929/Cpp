@@ -11,11 +11,86 @@ namespace xxw {
 		using iterator = T*;
 		using const_iterator = const T*;
 		vector()
-			:_start(nullptr)
-			,_finish(nullptr)
-			,_end_of_storage(nullptr)
+		{}
+		vector(std::initializer_list<T> il)
 		{
+			reserve(il.size());
+			for (const auto a : il)
+			{
+				push_back(a);
+			}
 		}
+		/*vector(const vertor<T>& v)
+		{
+			reserve(v.capacity());
+			for (const auto e : v)
+			{
+				push_back(e);
+			}
+		}
+		
+		vector<T>& operator =(const vector<T>& v)
+		{
+			if (this != &val)
+			{
+				clear();
+				reserve(v.capacity());
+				for (const auto e : v)
+				{
+					push_back(e);
+				}
+			}
+			return *this;
+		}*/
+
+		//现代写法
+		vector(const vector<T>& v)
+		{
+			vector<T> tmp(v.begin(), v.end());
+			swap(v);
+		}
+
+		vector<T>& operator =(const vector<T> v)
+		{
+			swap(v);
+		}
+
+		vector(size_t n,const T& v = T())
+		{
+			reserve(n);
+			while (_finish != _end_of_storage)
+			{
+				push_back(v);
+			}
+		}
+		
+		/*template <class InputIterator>
+		vector(InputIterator first, InputIterator last)
+		{
+			while (first != last)
+			{
+				push_back(*first);
+			}
+		}*/
+
+		template <class InputIterator>
+		vector(InputIterator first, InputIterator last,
+			typename std::enable_if<
+			std::is_base_of<std::input_iterator_tag,
+			typename std::iterator_traits<InputIterator>::iterator_category
+			>::value
+			>::type* = nullptr)
+		{
+			while (first != last)
+			{
+				push_back(*first);
+			}
+		}
+		void clear()
+		{
+			_finish = _start;
+		}
+
 		~vector()
 		{
 			if (_start)
@@ -54,7 +129,7 @@ namespace xxw {
 			return _start[i];
 		}
 
-		void reserve(size_t n)
+		void reserve(size_t n)//扩容
 		{
 			size_t sz = size();
 			if (n > capacity())
@@ -62,7 +137,12 @@ namespace xxw {
 				T* tmp = new T[n];
 				if (_start)
 				{
-					memcpy(tmp, _start, sizeof(T) * sz);
+					for (size_t i = 0; i < sz; i++)
+					{
+						//tmp[i] = _start[i];//复制拷贝，有时间的浪费
+						std::swap(tmp[i], _start[i]);
+					}
+					//memcpy(tmp, _start, sizeof(T) * sz);对于string等要深拷贝，它是深一点的浅拷贝
 					delete[] _start;
 				}
 				_start = tmp;
@@ -71,17 +151,38 @@ namespace xxw {
 			}
 		}
 
-		size_t size()const
+		void resize(size_t n, T val = T())//保留n,不够用val补
+		{
+			if (n < size())
+			{
+				_finish = _start+n;
+			}
+			else
+			{
+				if (capacity() < n)
+				{
+					reserve(n);
+				}
+				while (_finish != _start + n)
+				{
+					(*_finish) = val;
+					++_finish;
+				}
+			}
+		}
+
+
+		size_t size()const//大小
 		{
 			return _finish - _start;
 		}
-		size_t capacity()const
+		size_t capacity()const//容量
 		{
 			return _end_of_storage - _start;
 		}
 
 
-		void push_back(const T& x)
+		void push_back(const T& x)//尾插
 		{
 			if (_finish == _end_of_storage)
 			{
@@ -91,16 +192,16 @@ namespace xxw {
 			++_finish;
 		}
 
-		bool empty() const
+		bool empty() const//判断vector是否为空
 		{
 			return _start == _finish;
 		}
-		void pop_back()
+		void pop_back()//尾删
 		{
 			assert(!empty());
 			_finish--;
 		}
-		void insert(iterator pos, const T& x)
+		void insert(iterator pos, const T& x)//在pos位插入x
 		{
 			assert(pos <= _finish);
 			assert(pos >= _start);
@@ -119,7 +220,7 @@ namespace xxw {
 			*pos = x;
 			_finish++;
 		}
-		iterator erase(iterator pos)
+		iterator erase(iterator pos)//删除pos位的数据
 		{
 			assert(pos <= _finish);
 			assert(pos >= _start);
@@ -132,7 +233,7 @@ namespace xxw {
 			--_finish;
 			return  re;
 		}
-		iterator erase(iterator first, iterator last)
+		iterator erase(iterator first, iterator last)//删除first到last位的数据
 		{
 			assert(last >= first);
 			assert(last <= _finish);
@@ -148,17 +249,24 @@ namespace xxw {
 			_finish -= len;
 			return  first;
 		}
-	private:
-		iterator _start;
-		iterator _finish;
-		iterator _end_of_storage;
 
+		void swap(vector<T>& v)
+		{
+			std::swap(_start, v._start);
+			std::swap(_finish, v._finish);
+			std::swap(_end_of_storage, v._end_of_storage);
+		}
+
+
+	private:
+		iterator _start = nullptr;
+		iterator _finish = nullptr;
+		iterator _end_of_storage = nullptr;
 
 	};
-
-
-
-
-
-
+	template <class T>
+	void swap(vector<T>& v1, vector<T>& v2)
+	{
+		v1.swap(v2);
+	}
  }
