@@ -57,8 +57,34 @@ void text2()
 	}
 	std::cout << std::endl;
 }
+struct A
+{
+	int _a1;
+	int _a2;
+	A(int a1 = 0, int a2 = 0)
+		:_a1(a1)
+		,_a2(a2)
+	{}
+};
+void text3()
+{
+	xxw::list<A> lt1;
+	lt1.push_front({ 1,1 });
+	lt1.push_front({ -1,-1 });
+	lt1.push_back({ 2,2 });
+	xxw::list<A>::iterator it = lt1.begin();
+	while (it != lt1.end())
+	{
+		std::cout << (*it)._a1 << ":" << (*it)._a2 << std::endl;
+		//为了可读性省略一个->
+		std::cout << it->_a1 <<":" << it->_a2 << std::endl;
+		std::cout << it.operator->()->_a1 << ":" << it.operator->()->_a2 << std::endl;
+		++it;
+	}
+	
+}
 int main()
 {
-	text2();
+	text3();
 	return 0;
 }

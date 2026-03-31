@@ -18,12 +18,12 @@ namespace xxw {
 		{}
 	};
 
-	template <class T,class Ref>
+	template <class T,class Ref,class Ptr>
 	struct list_iterator
 	{
 		using Node = list_node<T>;
 		Node* _node;
-		using Self = list_iterator<T,Ref>; 
+		using Self = list_iterator<T,Ref,Ptr>; 
 		list_iterator(Node* node)
 			:_node(node)
 		{}
@@ -59,15 +59,15 @@ namespace xxw {
 		{
 			return _node != lt._node;
 		}
-		T* operator->()  // 非const版本
+		Ptr operator->() 
 		{
 			return &_node->_data;
 		}
 
-		const T* operator->() const  // const版本
-		{
-			return &_node->_data;
-		}
+		//const T* operator->() const  // const版本
+		//{
+		//	return &_node->_data;
+		//}
 		bool operator==(const Self& lt) const
 		{ 
 			return _node == lt._node; 
@@ -80,8 +80,8 @@ namespace xxw {
 	{
 		using Node = list_node<T>;
 	public:
-		using iterator = list_iterator<T, T&>;
-		using const_iterator = list_iterator<T, const T&>;
+		using iterator = list_iterator<T, T&,T*>;
+		using const_iterator = list_iterator<T, const T&,const T*>;
 		iterator begin()
 		{
 			return iterator(_head->_next);
