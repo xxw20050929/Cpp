@@ -17,10 +17,9 @@ namespace xxw
         };
 
     public:
-        // 底层用 K（非 const），通过 const_iterator 保证只读
+        // 通过 const_iterator 保证只读
         typedef RBTree<K, K, setKeyOFT> TreeType;
 
-        // set 的 iterator 就是 const_iterator（符合 C++ 标准）
         typedef typename TreeType::const_iterator iterator;
         typedef typename TreeType::const_iterator const_iterator;
 
