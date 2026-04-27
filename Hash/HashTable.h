@@ -124,7 +124,6 @@ public:
 		return true;
 	}
 
-	// 9£º08
 	HashData<K, V>* Find(const K& key)
 	{
 		Hash hs;
