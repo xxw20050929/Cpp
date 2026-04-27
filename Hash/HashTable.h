@@ -24,11 +24,12 @@ inline unsigned long __stl_next_prime(unsigned long n)
 
 enum State
 {
-	EMPTY,
-	EXIST,
-	DELETE
+	EMPTY,//空
+	EXIST,//存在
+	DELETE//删除
+	// 0    1     2
 };
-
+// 整型转换函数模板
 template<class K>
 struct HashFunc
 {
@@ -38,7 +39,7 @@ struct HashFunc
 	}
 };
 
-// 特化
+// string特化
 template<>
 struct HashFunc<string>
 {
@@ -102,7 +103,7 @@ public:
 					newht.Insert(_tables[i]._kv);
 				}
 			}
-
+			//复用Insert函数，代码更简洁，但是效率较低
 			_tables.swap(newht._tables);
 		}
 
@@ -116,7 +117,34 @@ public:
 			hashi = (hash0 + i) % _tables.size();
 			++i;
 		}
+		//二次探测
+		/*size_t i = 1;
+		size_t hashi = hash0;
+		while (_tables[hashi]._state != EMPTY)
+		{
+			if (_tables[hashi]._state != DELETE &&
+			_tables[hashi]._kv.first == key)
+			{
+			return &_tables[hashi];
+			}
 
+			hashi = (hash0 + i*i) % _tables.size();
+			++i;
+		} */
+		//双重哈希探测
+		/*size_t i = 1;
+		size_t hashi = hash0;
+		while (_tables[hashi]._state != EMPTY)
+		{
+			if (_tables[hashi]._state != DELETE &&
+				_tables[hashi]._kv.first == key)
+			{
+				return &_tables[hashi];
+			}
+
+			hashi = (hash0 + i * has1(key)) % _tables.size();//hash1(key) = 1 + (key % (tables.size() - 1))
+			++i;
+		}*/
 		_tables[hashi]._kv = kv;
 		_tables[hashi]._state = EXIST;
 		++_n;
@@ -142,7 +170,21 @@ public:
 			hashi = (hash0 + i) % _tables.size();
 			++i;
 		}
+		//二次探测
+		/*size_t i = 1;
+		size_t hashi = hash0;
+		while (_tables[hashi]._state != EMPTY)
+		{
+			if (_tables[hashi]._state != DELETE &&
+			_tables[hashi]._kv.first == key)
+			{
+			return &_tables[hashi];
+			}
 
+			hashi = (hash0 + i*i) % _tables.size();
+			++i; 
+		} */
+		//............
 		return nullptr;
 	}
 
