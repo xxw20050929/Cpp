@@ -29,7 +29,7 @@ enum State
 	DELETE//删除
 	// 0    1     2
 };
-// 整型转换函数模板
+// 转换整型函数模板
 template<class K>
 struct HashFunc
 {
