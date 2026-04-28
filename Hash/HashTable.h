@@ -14,10 +14,10 @@ struct HashFunc
 
 // string特化
 template<>
-struct HashFunc<string>
+struct HashFunc<std::string>
 {
 	// BKDR
-	size_t operator()(const string& key)
+	size_t operator()(const std::string& key)
 	{
 		size_t hash = 0;
 		for (auto ch : key)
@@ -64,7 +64,7 @@ namespace open_address
 	template<class K, class V>
 	struct HashData
 	{
-		pair<K, V> _kv;
+		std::pair<K, V> _kv;
 		State _state = EMPTY;
 	};
 
@@ -77,7 +77,7 @@ namespace open_address
 		{
 		}
 
-		bool Insert(const pair<K, V> kv)
+		bool Insert(const std::pair<K, V> kv)
 		{
 			if (Find(kv.first))
 				return false;
@@ -206,7 +206,8 @@ namespace open_address
 				return false;
 			}
 		}
-
+		size_t Size() const { return _n; }
+		bool Empty() const { return _n == 0; }
 	private:
 		std::vector<HashData<K, V>> _tables;
 
@@ -218,9 +219,9 @@ namespace Hash_bucket
 	template<class K, class V>
 	struct HashNode
 	{
-		pair<K, V> _kv;
-		HashNode<K,V>* _next;
-		HashNode(const pair<K, V>& kv)
+		std::pair<K, V> _kv;
+		HashNode<K, V>* _next;
+		HashNode(const std::pair<K, V>& kv)
 			:_kv(kv)
 			, _next(nullptr)
 		{
@@ -234,38 +235,45 @@ namespace Hash_bucket
 	public:
 		Hashbucket()
 			:_tables(__stl_next_prime(1))
-			,_n(0)
-		{}
-		bool Insert(const pair<K, V>& kv)
+			, _n(0)
+		{
+		}
+		~Hashbucket()
+		{
+			for (size_t i = 0; i < _tables.size(); i++)
+			{
+				Node* cur = _tables[i];
+				while (cur)
+				{
+					Node* next = cur->_next;
+					delete cur;
+					cur = next;
+				}
+			}
+		}
+		bool Insert(const std::pair<K, V>& kv)
 		{
 			if (Find(kv.first))
 				return false;
 			Hash hs{};
-			if((double)_n / (double)_tables.size() >= 1.00)
+			if ((double)_n / (double)_tables.size() >= 1.00)
 			{
 				Hashbucket<K, V, Hash> newht;
 				newht._tables.resize(__stl_next_prime(_tables.size() + 1));
 				for (size_t i = 0; i < _tables.size(); i++)
 				{
 					Node* cur = _tables[i];
-					while (cur)
+					while (cur != nullptr)
 					{
+						Node* next = cur->_next;
 						size_t hashi = hs(cur->_kv.first) % newht._tables.size();
-						if(cur->_next)
-						{
-							_tables[i] = cur->_next;
-							cur->_next = newht._tables[hashi];
-							newht._tables[hashi] = cur;
-						}
-						else
-						{
-							newht._tables[hashi] = cur;
-						}
-						cur = cur->_next;
-						
+						cur->_next = newht._tables[hashi];
+						newht._tables[hashi] = cur;
+						cur = next;
 					}
+					// 清空原桶，避免临时 newht 在析构时重复删除同一节点
+					_tables[i] = nullptr;
 				}
-				_tables = nullptr;
 				_tables.swap(newht._tables);
 			}
 			size_t hash = hs(kv.first) % _tables.size();
@@ -290,6 +298,35 @@ namespace Hash_bucket
 			}
 			return nullptr;
 		}
+		bool Erase(const K& key)
+		{
+			Hash hs{};
+			size_t hashi = hs(key) % _tables.size();
+			Node* cur = _tables[hashi];
+			Node* prev = nullptr;
+			while (cur)
+			{
+				if (cur->_kv.first == key)
+				{
+					if (prev)
+					{
+						prev->_next = cur->_next;
+					}
+					else
+					{
+						_tables[hashi] = cur->_next;
+					}
+					delete cur;
+					--_n;
+					return true;
+				}
+				prev = cur;
+				cur = cur->_next;
+			}
+			return false;
+		}
+		size_t Size() const { return _n; }
+		bool Empty() const { return _n == 0; }
 	private:
 		//std::vector<std::list<Node<K, V>>> _tables;
 		std::vector<Node*> _tables;
