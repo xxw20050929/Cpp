@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include<iostream>
 #include<algorithm>
 #include<assert.h>
@@ -43,19 +43,22 @@ namespace xxw {
 			return *this;
 		}*/
 
-		//ÏÖ´úÐ´·¨
 		vector(const vector<T>& v)
+			:_start(nullptr), _finish(nullptr), _end_of_storage(nullptr)
 		{
 			vector<T> tmp(v.begin(), v.end());
-			swap(v);
+			std::swap(_start, tmp._start);
+			std::swap(_finish, tmp._finish);
+			std::swap(_end_of_storage, tmp._end_of_storage);
 		}
 
-		vector<T>& operator =(const vector<T> v)
+		vector<T>& operator=(vector<T> v)
 		{
 			swap(v);
+			return *this;
 		}
 
-		vector(size_t n,const T& v = T())
+		vector(size_t n, const T& v = T())
 		{
 			reserve(n);
 			while (_finish != _end_of_storage)
@@ -84,6 +87,7 @@ namespace xxw {
 			while (first != last)
 			{
 				push_back(*first);
+				++first;
 			}
 		}
 		void clear()
@@ -129,7 +133,7 @@ namespace xxw {
 			return _start[i];
 		}
 
-		void reserve(size_t n)//À©ÈÝ
+		void reserve(size_t n)
 		{
 			size_t sz = size();
 			if (n > capacity())
@@ -139,10 +143,8 @@ namespace xxw {
 				{
 					for (size_t i = 0; i < sz; i++)
 					{
-						//tmp[i] = _start[i];//¸´ÖÆ¿½±´£¬ÓÐÊ±¼äµÄÀË·Ñ
 						std::swap(tmp[i], _start[i]);
 					}
-					//memcpy(tmp, _start, sizeof(T) * sz);¶ÔÓÚstringµÈÒªÉî¿½±´£¬ËüÊÇÉîÒ»µãµÄÇ³¿½±´
 					delete[] _start;
 				}
 				_start = tmp;
@@ -151,11 +153,11 @@ namespace xxw {
 			}
 		}
 
-		void resize(size_t n, T val = T())//±£Áôn,²»¹»ÓÃval²¹
+		void resize(size_t n, T val = T())
 		{
 			if (n < size())
 			{
-				_finish = _start+n;
+				_finish = _start + n;
 			}
 			else
 			{
@@ -172,17 +174,17 @@ namespace xxw {
 		}
 
 
-		size_t size()const//´óÐ¡
+		size_t size()const
 		{
 			return _finish - _start;
 		}
-		size_t capacity()const//ÈÝÁ¿
+		size_t capacity()const
 		{
 			return _end_of_storage - _start;
 		}
 
 
-		void push_back(const T& x)//Î²²å
+		void push_back(const T& x)
 		{
 			if (_finish == _end_of_storage)
 			{
@@ -192,16 +194,16 @@ namespace xxw {
 			++_finish;
 		}
 
-		bool empty() const//ÅÐ¶ÏvectorÊÇ·ñÎª¿Õ
+		bool empty() const
 		{
 			return _start == _finish;
 		}
-		void pop_back()//Î²É¾
+		void pop_back()
 		{
 			assert(!empty());
 			_finish--;
 		}
-		void insert(iterator pos, const T& x)//ÔÚposÎ»²åÈëx
+		iterator insert(iterator pos, const T& x)
 		{
 			assert(pos <= _finish);
 			assert(pos >= _start);
@@ -212,42 +214,43 @@ namespace xxw {
 				pos = _start + len;
 			}
 			iterator end = _finish + 1;
-			while (end>pos)
+			while (end > pos)
 			{
 				*end = *(end - 1);
 				end--;
 			}
 			*pos = x;
 			_finish++;
+			return pos;
 		}
-		iterator erase(iterator pos)//É¾³ýposÎ»µÄÊý¾Ý
+		iterator erase(iterator pos)
 		{
-			assert(pos <= _finish);
+			assert(pos < _finish);
 			assert(pos >= _start);
 			iterator re = pos;
-			while (pos < _finish)
+			while (pos + 1 < _finish)
 			{
 				*pos = *(pos + 1);
 				pos++;
 			}
 			--_finish;
-			return  re;
+			return re;
 		}
-		iterator erase(iterator first, iterator last)//É¾³ýfirstµ½lastÎ»µÄÊý¾Ý
+		iterator erase(iterator first, iterator last)
 		{
 			assert(last >= first);
 			assert(last <= _finish);
 			assert(first >= _start);
-			size_t len = last - first + 1;
+			size_t len = last - first;
 			iterator end = _finish;
-			iterator pos = last + 1;
-			while (pos <= end)
+			iterator pos = last;
+			while (pos < end)
 			{
 				*(pos - len) = *pos;
 				pos++;
 			}
 			_finish -= len;
-			return  first;
+			return first;
 		}
 
 		void swap(vector<T>& v)
@@ -269,4 +272,4 @@ namespace xxw {
 	{
 		v1.swap(v2);
 	}
- }
+}
